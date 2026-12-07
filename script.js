@@ -71,6 +71,7 @@
   }
 
   document.addEventListener('click', function (e) {
+    if (!e.clientX && !e.clientY) return;
     var n = 6;
     for (var j = 0; j < n; j++) {
       var p = document.createElement('span');

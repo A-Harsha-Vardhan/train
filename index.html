@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Come to you — a little trip plan</title>
+<meta name="description" content="A cute little planner to pick the perfect date and train to come see you." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<div id="cursor" aria-hidden="true">
+  <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#e0526b" d="M12 21s-7.5-4.9-9.6-9A5.4 5.4 0 0 1 12 6.6 5.4 5.4 0 0 1 21.6 12c-2.1 4.1-9.6 9-9.6 9z"/></svg>
+</div>
+
+<button type="button" class="settings-fab" id="openSettingsBtn" aria-label="API Settings" title="API Settings">
+  <span aria-hidden="true">⚙</span> API Keys
+</button>
+
+<main class="wrap">
+
+  <!-- STEP 1 -->
+  <section class="step active" id="step1">
+    <div class="panel center">
+      <div class="eyebrow">a tiny question first</div>
+      <h1 id="q1" style="font-size:clamp(26px,7vw,40px)">Are you Satyamma?</h1>
+      <p class="lead" id="q1sub">Just checking it's really you ❤️</p>
+      <div class="choices" id="c1">
+        <button class="btn" data-yes>Yes</button>
+        <button class="btn ghost" data-no>No</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="step" id="step2">
+    <div class="panel center">
+      <div class="eyebrow">permission please</div>
+      <h1 id="q2" style="font-size:clamp(24px,6.4vw,38px)">Will you give me permission for bui bui?</h1>
+      <p class="lead" id="q2sub">Pretty please 🥺</p>
+      <div class="choices" id="c2">
+        <button class="btn" data-yes>Yes</button>
+        <button class="btn ghost" data-no>No</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="step" id="step3">
+    <div class="panel center">
+      <div class="bigheart">❤️</div>
+      <h1 style="font-size:clamp(28px,7vw,42px);margin-top:8px">Thank you bae ❤️</h1>
+      <p class="lead">Now let's find the perfect day…</p>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="step" id="step4">
+    <div class="panel">
+      <div class="center">
+        <div class="eyebrow">let's plan it</div>
+        <h1 style="font-size:clamp(26px,6.5vw,38px)">When should I come?</h1>
+      </div>
+
+      <div class="section">
+        <div class="label">Where I'll reach you</div>
+        <div class="tabs" id="tabs" role="tablist"></div>
+      </div>
+
+      <div class="section">
+        <div class="label">Pick a date</div>
+        <div class="cal">
+          <div class="calhead-bar">
+            <button type="button" class="cal-nav" id="prevMonthBtn" aria-label="Previous month">‹</button>
+            <div class="calhead" id="calhead"></div>
+            <button type="button" class="cal-nav" id="nextMonthBtn" aria-label="Next month">›</button>
+          </div>
+          <div class="grid7" id="dows"></div>
+          <div class="grid7" id="days" style="margin-top:4px"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="label-row">
+          <div class="label" style="margin-bottom:0">Trains via RailRadar</div>
+          <button type="button" class="mini-btn" id="refreshTrainsBtn">Refresh</button>
+        </div>
+        <div id="trainArea" style="margin-top:10px"></div>
+      </div>
+
+      <div class="section">
+        <div class="label">What time should you expect me?</div>
+        <input type="time" id="timeInput" value="09:00" aria-label="Arrival / pickup time" />
+      </div>
+
+      <div class="actions">
+        <button class="btn ghost" id="cancelBtn">Cancel</button>
+        <button class="btn" id="confirmBtn" disabled>Confirm</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="step" id="step5">
+    <div id="summary"></div>
+    <div class="actions">
+      <button class="btn ghost" id="backBtn">Change plan</button>
+      <button class="btn" id="dlBtn">Download</button>
+    </div>
+    <p class="small">Saves just the card above as <b>come-to-you.jpg</b></p>
+  </section>
+
+</main>
+
+<!-- API Settings Modal -->
+<div class="modal-backdrop" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="settingsTitle" style="font-size:22px;color:var(--red-deep)">API Settings</h2>
+      <button type="button" class="cal-nav" id="closeSettingsBtn" aria-label="Close settings">✕</button>
+    </div>
+    <p class="lead" style="margin-top:6px;font-size:14px">
+      Saved locally in your browser (<code>localStorage</code>) or set in <code>config.js</code>.
+    </p>
+    <div class="section" style="margin-top:16px">
+      <label class="label" for="railradarKeyInput">RailRadar API Key</label>
+      <input type="password" id="railradarKeyInput" class="text-input" placeholder="rg_..." autocomplete="off" />
+      <p class="field-hint">Used for live trains via <a href="https://railradar.in/docs" target="_blank" rel="noopener noreferrer">railradar.in/docs</a></p>
+    </div>
+    <div class="actions" style="margin-top:20px">
+      <button type="button" class="btn ghost" id="clearSettingsBtn">Clear</button>
+      <button type="button" class="btn" id="saveSettingsBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

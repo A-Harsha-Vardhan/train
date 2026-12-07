@@ -1,9 +1,6 @@
 (function () {
   'use strict';
 
-  var STORAGE_KEYS = {
-    railradarKey: 'train_railradar_api_key'
-  };
   var RAILRADAR_BASE = 'https://api.railradar.in/v1';
 
   var APP_CFG = window.APP_CONFIG || {};
@@ -48,9 +45,7 @@
   }
 
   function getRailRadarKey() {
-    var saved = '';
-    try { saved = localStorage.getItem(STORAGE_KEYS.railradarKey) || ''; } catch (e) {}
-    return (saved || APP_CFG.RAILRADAR_API_KEY || '').trim();
+    return String(APP_CFG.RAILRADAR_API_KEY || '').trim();
   }
 
   /* ============ background hearts & cursor ============ */
@@ -155,44 +150,6 @@
 
   var trainCache = {};     // { 'PKO:2026-12-07': { going: [], ret: [] } }
   var activeFetchId = 0;
-
-  /* ============ settings modal ============ */
-  var settingsModal = document.getElementById('settingsModal');
-  var railradarKeyInput = document.getElementById('railradarKeyInput');
-
-  function openSettings() {
-    railradarKeyInput.value = getRailRadarKey();
-    settingsModal.hidden = false;
-  }
-
-  function closeSettings() {
-    settingsModal.hidden = true;
-  }
-
-  document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
-  document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
-  settingsModal.addEventListener('click', function (e) {
-    if (e.target === settingsModal) closeSettings();
-  });
-
-  document.getElementById('saveSettingsBtn').addEventListener('click', function () {
-    try {
-      localStorage.setItem(STORAGE_KEYS.railradarKey, railradarKeyInput.value.trim());
-    } catch (e) {}
-    trainCache = {};
-    closeSettings();
-    loadTrains(true);
-  });
-
-  document.getElementById('clearSettingsBtn').addEventListener('click', function () {
-    try {
-      localStorage.removeItem(STORAGE_KEYS.railradarKey);
-    } catch (e) {}
-    railradarKeyInput.value = '';
-    trainCache = {};
-    closeSettings();
-    loadTrains(true);
-  });
 
   /* ============ destination tabs ============ */
   var tabs = document.getElementById('tabs');
@@ -399,7 +356,7 @@
       state.trains = null;
       state.trainStatus = 'error';
       state.trainErrorKind = 'missing_key';
-      state.trainError = 'Add your RailRadar API key (railradar.in/docs) to load live trains.';
+      state.trainError = 'RailRadar API key is missing in config.js.';
       renderTrains();
       return;
     }
@@ -450,8 +407,12 @@
   function buildTrainCard(kindLabel, routeLabel, list, selectedIdx, directionKey) {
     var card = document.createElement('div');
     card.className = 'tcard';
+    var countLabel = list.length + (list.length === 1 ? ' train' : ' trains');
     card.innerHTML =
-      '<div class="kind">' + escapeHtml(kindLabel) + '</div>' +
+      '<div class="tcard-head">' +
+        '<div class="kind">' + escapeHtml(kindLabel) + '</div>' +
+        '<div class="tcount">' + escapeHtml(countLabel) + '</div>' +
+      '</div>' +
       '<div class="route">' + escapeHtml(routeLabel) + '</div>';
 
     if (!list.length) {
@@ -462,13 +423,16 @@
       return card;
     }
 
+    var listWrap = document.createElement('div');
+    listWrap.className = 'tlist';
+
     list.forEach(function (t, idx) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'tline selectable' + (idx === selectedIdx ? ' selected' : '');
       btn.innerHTML =
         '<div class="tno">' + escapeHtml(t.no) + '</div>' +
-        '<div><div class="tname">' + escapeHtml(t.name) + '</div>' +
+        '<div class="tinfo"><div class="tname">' + escapeHtml(t.name) + '</div>' +
         '<div class="ttime">' + escapeHtml(t.time) + '</div></div>';
       btn.addEventListener('click', function () {
         if (directionKey === 'going') {
@@ -479,8 +443,9 @@
         }
         renderTrains();
       });
-      card.appendChild(btn);
+      listWrap.appendChild(btn);
     });
+    card.appendChild(listWrap);
     return card;
   }
 
@@ -507,13 +472,8 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'mini-btn';
-      if (state.trainErrorKind === 'missing_key' || state.trainErrorKind === 'auth') {
-        btn.textContent = 'Open API Settings';
-        btn.addEventListener('click', openSettings);
-      } else {
-        btn.textContent = 'Retry';
-        btn.addEventListener('click', function () { loadTrains(true); });
-      }
+      btn.textContent = 'Retry';
+      btn.addEventListener('click', function () { loadTrains(true); });
       note.appendChild(document.createElement('br'));
       note.appendChild(btn);
       area.appendChild(note);
@@ -615,9 +575,10 @@
     function block(kind, route, train) {
       if (!train) return '';
       return '<div class="sumtrain"><div class="kind">' + escapeHtml(kind) + '</div>' +
-        '<div style="font-family:Fraunces,serif;font-size:15px;margin:4px 0 6px">' + escapeHtml(route) + '</div>' +
-        '<div style="display:flex;gap:8px;font-size:14px"><b style="color:#e0526b">' + escapeHtml(train.no) + '</b>' +
-        '<span>' + escapeHtml(train.name) + ' · <span style="color:#8a6a70">' + escapeHtml(train.time) + '</span></span></div></div>';
+        '<div class="sumtrain-route">' + escapeHtml(route) + '</div>' +
+        '<div class="sumtrain-line"><span class="tno">' + escapeHtml(train.no) + '</span>' +
+        '<div class="sumtrain-meta"><div class="sumtrain-name">' + escapeHtml(train.name) + '</div>' +
+        '<div class="sumtrain-time">' + escapeHtml(train.time) + '</div></div></div></div>';
     }
 
     h += block('Going', ORIGIN.name + ' → ' + state.dest.name, picked.going);
